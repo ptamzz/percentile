@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Compare annual compensation with U.S. tech pay benchmarks. Explore percentiles, pay ranges and the distance to the top 10%, 5% and 1%."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Percentile · Where your pay lands</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="roles.js" defer></script>
+    <script src="model.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><img src="icon.svg" alt="" width="32" height="32" />Percentile</a
+      >
+      <nav>
+        <button id="about">
+          Methodology
+          <span aria-hidden="true"
+            ><svg
+              aria-hidden="true"
+              width="12"
+              height="12"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M2 14 14 2M3 2h11v11" /></svg
+          ></span></button
+        ><button id="theme" aria-label="Switch color theme">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <circle
+              cx="10"
+              cy="10"
+              r="8"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.5"
+            />
+            <path d="M10 2a8 8 0 0 0 0 16Z" fill="currentColor" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="controls" aria-label="Pay and comparison group">
+        <div>
+          <label for="job">Job type</label
+          ><select id="job"></select>
+        </div>
+        <div>
+          <label for="amount">Annual total comp · USD</label>
+          <div class="money">
+            <span>$</span
+            ><input
+              id="amount"
+              autocomplete="off"
+              inputmode="numeric"
+              spellcheck="false"
+              value="450,000"
+              aria-describedby="error"
+              maxlength="16"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="sample">U.S. benchmark</label
+          ><select id="sample"></select>
+        </div>
+      </section>
+      <div class="helper">
+        <span id="cohort"></span
+        ><button id="custom" hidden>Edit benchmarks</button
+        ><button id="reset">Reset example</button>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <noscript
+        >Enable JavaScript to calculate your percentile locally.</noscript
+      >
+      <div id="output" hidden>
+        <section class="hero" aria-labelledby="rankTitle">
+          <div class="heroText">
+            <div>
+              <div class="eyebrow" id="rankTitle">Estimated rank</div>
+              <h1 aria-live="polite" id="rank"></h1>
+            </div>
+            <div class="summary">
+              <strong id="ordinal"></strong><span id="difference"></span>
+            </div>
+          </div>
+          <div id="plot">
+            <svg id="curve" aria-hidden="true"></svg
+            ><input
+              type="range"
+              id="scrub"
+              min="1"
+              max="99"
+              step="1"
+              aria-label="Explore pay by percentile"
+            />
+          </div>
+          <div class="axis">
+            <span>1st</span><span>25th</span><span>Median</span><span>75th</span
+            ><span>99th</span>
+          </div>
+          <div class="caption">
+            <span>Annual pay by percentile</span
+            ><span class="interactive">Drag to explore</span>
+          </div>
+        </section>
+        <div class="facts">
+          <article class="peers">
+            <h2>Out of 100</h2>
+            <p id="peersText"></p>
+            <div id="dots" aria-hidden="true"></div>
+          </article>
+          <article class="goals">
+            <h2>Pay milestones</h2>
+            <p id="goalText"></p>
+            <div id="milestones"></div>
+          </article>
+        </div>
+        <section class="spread">
+          <div>
+            <h2>The middle 50%</h2>
+            <p id="rangeText"></p>
+          </div>
+          <div>
+            <div id="range" aria-hidden="true"></div>
+            <div id="quartiles"></div>
+          </div>
+        </section>
+        <section class="whatif">
+          <div>
+            <span class="eyebrow">What if?</span>
+            <h2 id="scenario"></h2>
+            <p id="sText"></p>
+            <label for="raise"
+              >Pay change <output id="change" for="raise"></output></label
+            ><input
+              type="range"
+              min="-30"
+              max="50"
+              step="1"
+              value="10"
+              id="raise"
+            />
+          </div>
+          <div>
+            <svg
+              id="slope"
+              role="img"
+              aria-label="Estimated percentile with a change in annual pay"
+            ></svg>
+          </div>
+        </section>
+        <section class="history">
+          <div class="eyebrow">Historical data · U.S. · 2017–2021</div>
+          <h2>Across the industry</h2>
+          <p>
+            52,838 submissions across 15 job types. These figures are
+            historical, not current market rates.
+          </p>
+          <div class="comparison">
+            <article>
+              <h3>Median pay by job</h3>
+              <div id="jobs"></div>
+              <button id="expand" aria-expanded="false" aria-controls="jobs">
+                Show all 15 roles ↓
+              </button>
+            </article>
+            <article>
+              <h3>Pay by experience</h3>
+              <p id="expText"></p>
+              <div id="experience"></div>
+              <p class="legend"><i></i> Middle 50% <b></b> Median</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span
+        >Calculated in your browser. No salary data is sent or saved by this
+        app.</span
+      ><a href="https://github.com/ptamzz/percentile"
+        >GitHub
+        <svg
+          aria-hidden="true"
+          width="12"
+          height="12"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+        >
+          <path d="M2 14 14 2M3 2h11v11" /></svg
+      ></a>
+    </footer>
+    <dialog id="method">
+      <form method="dialog">
+        <button aria-label="Close" class="close">×</button>
+      </form>
+      <h2>Behind the numbers</h2>
+      <h3>What counts as pay?</h3>
+      <p>
+        Enter annual pre-tax base pay, stock vesting this year, bonuses and
+        commissions in U.S. dollars. Don’t include the full value of a
+        multi-year grant.
+      </p>
+      <h3>2026 · Big Tech model</h3>
+      <p>
+        The
+        <a href="https://www.levels.fyi/2026" target="_blank" rel="noopener"
+          >Levels.fyi 2026 report
+          <svg
+            aria-hidden="true"
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <path d="M2 14 14 2M3 2h11v11" /></svg
+        ></a>
+        gives a median of $328,000 and a 95th percentile of $687,400 for U.S.
+        software engineers with 7–10 years of experience at Amazon, Apple,
+        Google, Meta, Microsoft and Nvidia. Submissions span January 1 through
+        December 7.
+      </p>
+      <p>
+        These two values anchor a log-logistic estimate. Other cutoffs are not
+        reported figures. The top 1% is an extrapolation and especially
+        uncertain.
+      </p>
+      <h3>2017–2021 · Historical sample</h3>
+      <p>
+        The
+        <a
+          href="https://github.com/szaidman22/levels.fyi-compensation-bias/blob/b5fb9543cde7721b3aeb14acf068df78d16eb68d/levels.csv"
+          target="_blank"
+          rel="noopener"
+          >historical Levels.fyi dataset
+          <svg
+            aria-hidden="true"
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <path d="M2 14 14 2M3 2h11v11" /></svg
+        ></a>
+        covers all experience levels. We selected U.S. submissions by state or
+        DC, grouped by job title and calculated nearest-rank percentiles. Pay
+        isn’t adjusted for inflation. Experience bands with fewer than 30
+        entries are omitted.
+      </p>
+      <h3>Reading the charts</h3>
+      <p>
+        Ranks between historical or custom cutoffs use linear interpolation;
+        ties use the highest matching percentile. The chart stops at P1 and P99.
+        A percentile near 90 means roughly 90% reported that amount or less.
+        Self-reported samples skew toward tech employers and do not represent
+        all workers. Small samples make extremes less reliable.
+      </p>
+      <p>This independent tool is not affiliated with Levels.fyi.</p>
+    </dialog>
+    <dialog id="edit">
+      <form id="bench">
+        <h2>Use your own cutoffs</h2>
+        <p id="customText"></p>
+        <p>
+          Use annual USD values from the same comparison group, such as the U.S.
+          role pay curve in the
+          <a href="https://www.levels.fyi/2026" target="_blank" rel="noopener"
+            >2026 report
+            <svg
+              aria-hidden="true"
+              width="12"
+              height="12"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M2 14 14 2M3 2h11v11" /></svg></a
+          >.
+        </p>
+        <div id="fields"></div>
+        <p id="invalid" role="alert"></p>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button
+          ><button class="apply">Apply cutoffs</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
