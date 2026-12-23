@@ -37,8 +37,12 @@ const Pay = (() => {
     });
   }
   function rank(pay, x) {
+    if (pay[0] === null) {
+      if (x < pay[9]) return 0;
+      if (x >= pay[89]) return 90;
+    }
     if (x < pay[0]) return 0;
-    const next = pay.findIndex((v) => v > x);
+    const next = pay.findIndex((v) => v !== null && v > x);
     if (next < 0) return 99;
     if (pay === curve && pay[next - 1] !== x) {
       const exact = 100 / (1 + (median / x) ** k);
@@ -46,7 +50,13 @@ const Pay = (() => {
     }
     return next + (x - pay[next - 1]) / (pay[next] - pay[next - 1]);
   }
-  function fmt(p) {
+  function fmt(p, pay = curve) {
+    if (pay[0] === null) {
+      if (p < 10)
+        return { top: "Bottom 10%", ordinal: "Below the 10th percentile" };
+      if (p >= 90)
+        return { top: "Top 10%", ordinal: "90th percentile or higher" };
+    }
     if (p < 1) return { top: "Bottom 1%", ordinal: "Below the 1st percentile" };
     const n = Math.floor(p);
     const suffix =

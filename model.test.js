@@ -42,6 +42,43 @@ test("custom input validates cutoffs and interpolates linearly", () => {
   assert.throws(() => Pay.custom(values.reverse()));
   assert.throws(() => Pay.custom([1, 2, 3]));
 });
+test("regional cutoffs and limited tails", () => {
+  const names = new Set();
+  let count = 0;
+  for (const { regions, n } of Object.values(roles)) {
+    assert.ok(Object.values(regions).reduce((sum, r) => sum + r.n, 0) <= n);
+    for (const [market, row] of Object.entries(regions)) {
+      names.add(market);
+      count++;
+      const { n, pay } = row;
+      assert.ok(n >= 30);
+      assert.equal(pay.length, 99);
+      const min = n < 100 ? 10 : 1;
+      assert.equal(pay.filter(Number.isFinite).length, 101 - 2 * min);
+      assert.equal(Pay.fmt(Pay.rank(pay, 1), pay).top, `Bottom ${min}%`);
+      assert.equal(Pay.fmt(Pay.rank(pay, 1e8), pay).top, `Top ${min}%`);
+      for (let i = min - 1; i < 100 - min; i++) {
+        assert.ok(pay[i] > 0);
+        assert.equal(Pay.rank(pay, pay[i]), pay.lastIndexOf(pay[i]) + 1);
+      }
+    }
+  }
+  assert.equal(names.size, 39);
+  assert.equal(count, 132);
+  const design = roles["Product Designer"].regions;
+  assert.deepEqual(
+    ["Bay Area", "New York City", "Seattle", "Austin"].map((r) => [
+      design[r].n,
+      design[r].pay[49],
+    ]),
+    [
+      [649, 232000],
+      [124, 170000],
+      [259, 200000],
+      [46, 138000],
+    ],
+  );
+});
 test("dollar inputs", () => {
   for (const [s, v] of [
     ["$450,000", 450000],

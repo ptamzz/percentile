@@ -76,7 +76,11 @@
           </div>
         </div>
         <div>
-          <label for="sample">U.S. benchmark</label
+          <label for="region">Location</label>
+          <select id="region"></select>
+        </div>
+        <div>
+          <label for="sample">Benchmark</label
           ><select id="sample"></select>
         </div>
       </section>
@@ -132,6 +136,28 @@
             <div id="milestones"></div>
           </article>
         </div>
+        <section class="markets" aria-labelledby="marketTitle">
+          <div class="eyebrow">Regional comparison · 2017–2021</div>
+          <h2 id="marketTitle">Same pay, different markets</h2>
+          <p id="marketNote"></p>
+          <div class="marketHeader" aria-hidden="true">
+            <span>Location · entries</span><span>Percentile</span
+            ><span>Rank</span><span>Median</span>
+          </div>
+          <div id="marketRows"></div>
+          <button
+            id="allMarkets"
+            aria-controls="marketRows"
+            aria-expanded="false"
+          >
+            Show all locations
+          </button>
+          <p class="marketHelp">
+            Select a row to use that benchmark. Markets with fewer than 30
+            entries for this job are omitted. With 30–99 entries, ranks stop at
+            the top and bottom 10%.
+          </p>
+        </section>
         <section class="spread">
           <div>
             <h2>The middle 50%</h2>
@@ -167,12 +193,9 @@
           </div>
         </section>
         <section class="history">
-          <div class="eyebrow">Historical data · U.S. · 2017–2021</div>
+          <div class="eyebrow" id="historyLabel"></div>
           <h2>Across the industry</h2>
-          <p>
-            52,838 submissions across 15 job types. These figures are
-            historical, not current market rates.
-          </p>
+          <p id="historyNote"></p>
           <div class="comparison">
             <article>
               <h3>Median pay by job</h3>
@@ -269,6 +292,24 @@
         DC, grouped by job title and calculated nearest-rank percentiles. Pay
         isn’t adjusted for inflation. Experience bands with fewer than 30
         entries are omitted.
+      </p>
+      <h3>Regional comparisons</h3>
+      <p>
+        Locations group nearby cities using the dataset’s market codes, not city
+        limits. Bay Area includes San Francisco and San Jose; New York City
+        includes parts of New Jersey. All U.S. includes entries without market
+        codes.
+      </p>
+      <p>
+        The regional chart always compares the same job and annual pay against
+        2017–2021 submissions across all levels, not the national 2026 model or
+        custom cutoffs. Selecting a market switches to that historical sample.
+        We do not adjust for cost of living.
+      </p>
+      <p>
+        For 30–99 submissions we interpolate between P10, P25, P50, P75 and P90,
+        and limit the charts to that range. For 100 or more, we show P1–P99. The
+        highest and lowest ranks can depend on very few submissions.
       </p>
       <h3>Reading the charts</h3>
       <p>
